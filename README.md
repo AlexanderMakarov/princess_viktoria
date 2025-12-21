@@ -38,7 +38,32 @@ HTML game built with React.
 
 ## Deploy
 
-### Deploy to Vercel (Recommended - Free)
+### Deploy to GitHub Pages (Free)
+
+**Automatic Deployment via GitHub Actions:**
+
+1. Push your code to a GitHub repository
+2. Go to your repository → **Settings** → **Pages**
+3. Under **Source**, select **GitHub Actions**
+4. The workflow will automatically deploy on every push to `main` or `master` branch
+5. Your app will be available at: `https://<your-username>.github.io/<repository-name>/`
+
+**Manual Deployment:**
+
+If you prefer to deploy manually:
+
+```bash
+# Build and deploy in one command
+bun run deploy
+
+# Or step by step:
+bun run build
+bunx gh-pages -d dist
+```
+
+**Note:** If your repository name is different, update the `BASE_URL` in `.github/workflows/deploy.yml` to match your repository name.
+
+### Deploy to Vercel (Alternative - Free)
 
 Vercel automatically detects Vite projects and configures them correctly.
 

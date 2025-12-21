@@ -70,7 +70,7 @@ const Legend: React.FC<LegendProps> = ({ isActive }) => {
           <div className="w-10 h-10 flex items-center justify-center">
             <i className="fas fa-gem text-cyan-400 text-3xl crystal-glow"></i>
           </div>
-          <p className="text-sky-100 text-sm font-medium">Magic Gems:<br/><span className="text-xs text-sky-400/70 font-normal">Gives power to melt wall.</span></p>
+          <p className="text-sky-100 text-sm font-medium">Magic Gems:<br/><span className="text-xs text-sky-400/70 font-normal">Gives power to melt one wall block.</span></p>
         </div>
 
         {/* Exit Explanation */}
@@ -78,7 +78,7 @@ const Legend: React.FC<LegendProps> = ({ isActive }) => {
           <div className="w-10 h-10 bg-orange-900/30 flex items-center justify-center rounded-lg border border-orange-400/30">
             <i className="fas fa-door-open text-orange-500 text-2xl"></i>
           </div>
-          <p className="text-sky-100 text-sm font-medium">The Exit:<br/><span className="text-xs text-sky-400/70 font-normal">Gate to castle.</span></p>
+          <p className="text-sky-100 text-sm font-medium">The Exit:<br/><span className="text-xs text-sky-400/70 font-normal">Gate to the castle.</span></p>
         </div>
       </div>
 
