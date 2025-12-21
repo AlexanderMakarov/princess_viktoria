@@ -1,12 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
 import PrincessFace from './PrincessFace';
+import { Direction } from '../types';
 
 interface LegendProps {
   isActive: boolean;
+  onMove: (dir: Direction) => void;
 }
 
-const Legend: React.FC<LegendProps> = ({ isActive }) => {
+const Legend: React.FC<LegendProps> = ({ isActive, onMove }) => {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -35,18 +37,30 @@ const Legend: React.FC<LegendProps> = ({ isActive }) => {
       <h3 className="font-cinzel text-2xl text-sky-200 mb-12 border-b-2 border-sky-400/30 pb-2 tracking-wider">Guide</h3>
       
       <div className="relative w-56 h-56 flex items-center justify-center bg-sky-900/20 rounded-full border border-sky-400/10">
-        <div className={`absolute top-2 transition-all duration-300 ${activeDir === 'UP' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}>
+        <button 
+          onClick={() => onMove('UP')}
+          className={`absolute top-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'UP' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
           <i className="fas fa-arrow-up text-5xl"></i>
-        </div>
-        <div className={`absolute right-2 transition-all duration-300 ${activeDir === 'RIGHT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}>
+        </button>
+        <button 
+          onClick={() => onMove('RIGHT')}
+          className={`absolute right-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'RIGHT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
           <i className="fas fa-arrow-right text-5xl"></i>
-        </div>
-        <div className={`absolute bottom-2 transition-all duration-300 ${activeDir === 'DOWN' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}>
+        </button>
+        <button 
+          onClick={() => onMove('DOWN')}
+          className={`absolute bottom-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'DOWN' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
           <i className="fas fa-arrow-down text-5xl"></i>
-        </div>
-        <div className={`absolute left-2 transition-all duration-300 ${activeDir === 'LEFT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}>
+        </button>
+        <button 
+          onClick={() => onMove('LEFT')}
+          className={`absolute left-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'LEFT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
           <i className="fas fa-arrow-left text-5xl"></i>
-        </div>
+        </button>
 
         <div 
           className="transition-all duration-500 ease-in-out z-10"

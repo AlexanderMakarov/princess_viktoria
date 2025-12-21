@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TileType, GameState, Direction } from './types';
-import { GRID_SIZE, TILE_DISPLAY_SIZE, DEFAULT_LORE } from './constants';
+import { TILE_DISPLAY_SIZE, DEFAULT_LORE } from './constants';
 import { generateMaze } from './utils/mazeGenerator';
 import Princess from './components/Princess';
 import HUD from './components/HUD';
@@ -25,6 +25,8 @@ const App: React.FC = () => {
   
   const timerRef = useRef<number | null>(null);
   const idleTimeoutRef = useRef<number | null>(null);
+  const pressedKeysRef = useRef<Set<string>>(new Set());
+  const justCollectedCrystalRef = useRef<boolean>(false);
 
   useEffect(() => {
     initLevel(1, 0);
@@ -52,11 +54,16 @@ const App: React.FC = () => {
     }, 5000);
   }, []);
 
+  const getGridSize = (level: number) => {
+    return 11 + 2 * Math.floor((level - 1) / 2);
+  };
+
   const initLevel = (level: number, initialCrystals: number) => {
     setIsLoading(true);
     setTimer(0);
     setGameStarted(false);
-    const newMaze = generateMaze(GRID_SIZE);
+    const gridSize = getGridSize(level);
+    const newMaze = generateMaze(gridSize);
     
     // Pick a random prophecy for the level
     const randomProphecy = VICTORY_PROPHECIES[Math.floor(Math.random() * VICTORY_PROPHECIES.length)];
@@ -78,6 +85,10 @@ const App: React.FC = () => {
   };
 
   const handleMove = useCallback((dir: Direction) => {
+    if (justCollectedCrystalRef.current && pressedKeysRef.current.size > 0) {
+      return;
+    }
+    
     resetIdleTimer();
     if (!gameStarted) {
       setGameStarted(true);
@@ -86,6 +97,7 @@ const App: React.FC = () => {
     setGameState(prev => {
       if (prev.isLevelComplete) return prev;
 
+      const gridSize = getGridSize(prev.level);
       let nx = prev.playerPos.x;
       let ny = prev.playerPos.y;
 
@@ -96,7 +108,7 @@ const App: React.FC = () => {
         case 'RIGHT': nx++; break;
       }
 
-      if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return prev;
+      if (nx < 0 || nx >= gridSize || ny < 0 || ny >= gridSize) return prev;
 
       const targetTile = prev.maze[ny][nx];
 
@@ -123,6 +135,9 @@ const App: React.FC = () => {
         newMaze = prev.maze.map((row, y) => 
           row.map((cell, x) => (x === nx && y === ny) ? TileType.FLOOR : cell)
         );
+        if (pressedKeysRef.current.size > 0) {
+          justCollectedCrystalRef.current = true;
+        }
       } else if (targetTile === TileType.EXIT) {
         complete = true;
       }
@@ -140,16 +155,39 @@ const App: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (isLoading) return;
-      switch (e.key) {
-        case 'ArrowUp': case 'w': handleMove('UP'); break;
-        case 'ArrowDown': case 's': handleMove('DOWN'); break;
-        case 'ArrowLeft': case 'a': handleMove('LEFT'); break;
-        case 'ArrowRight': case 'd': handleMove('RIGHT'); break;
+      if (gameState.isLevelComplete && e.key === 'Enter') {
+        initLevel(gameState.level + 1, gameState.crystals);
+        return;
+      }
+      const keyMap: { [key: string]: Direction } = {
+        'ArrowUp': 'UP',
+        'w': 'UP',
+        'ArrowDown': 'DOWN',
+        's': 'DOWN',
+        'ArrowLeft': 'LEFT',
+        'a': 'LEFT',
+        'ArrowRight': 'RIGHT',
+        'd': 'RIGHT'
+      };
+      const dir = keyMap[e.key];
+      if (dir) {
+        pressedKeysRef.current.add(e.key);
+        handleMove(dir);
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      pressedKeysRef.current.delete(e.key);
+      if (pressedKeysRef.current.size === 0) {
+        justCollectedCrystalRef.current = false;
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleMove, isLoading]);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [handleMove, isLoading, gameState.isLevelComplete, gameState.level, gameState.crystals]);
 
   if (isLoading) {
     return (
@@ -161,12 +199,11 @@ const App: React.FC = () => {
     );
   }
 
-  // Grid padding calculation: p-6 in Tailwind is 24px.
-  const GRID_PADDING = 24;
+  const currentGridSize = getGridSize(gameState.level);
 
   return (
     <div className="h-screen w-screen flex flex-row overflow-hidden relative bg-slate-950">
-      <Legend isActive={isTutorialActive} />
+      <Legend isActive={isTutorialActive} onMove={handleMove} />
 
       <div className="flex-1 flex flex-col items-center justify-center p-8">
         <h1 className="text-5xl font-cinzel text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-500 to-amber-700 mb-6 drop-shadow-[0_0_15px_rgba(251,146,60,0.3)] tracking-tighter font-bold">
@@ -180,18 +217,25 @@ const App: React.FC = () => {
         />
 
         <div 
-          className="relative bg-slate-800/60 rounded-3xl p-6 border-8 border-sky-300/40 shadow-[0_0_120px_rgba(56,189,248,0.15)] z-10"
+          className="relative bg-slate-800/60 rounded-3xl border-8 border-sky-300/40 shadow-[0_0_120px_rgba(56,189,248,0.15)] z-10 flex items-center justify-center"
           style={{ 
-            width: GRID_SIZE * TILE_DISPLAY_SIZE + (GRID_PADDING * 2), 
-            height: GRID_SIZE * TILE_DISPLAY_SIZE + (GRID_PADDING * 2) 
+            width: `${currentGridSize * TILE_DISPLAY_SIZE + 16}px`, 
+            height: `${currentGridSize * TILE_DISPLAY_SIZE + 16}px`,
+            padding: 0,
+            margin: 0,
+            boxSizing: 'border-box'
           }}
         >
           <div 
-            className="grid w-full h-full rounded-xl overflow-hidden shadow-inner bg-slate-900/50"
+            className="grid rounded-xl shadow-inner bg-slate-900/50 overflow-hidden"
             style={{ 
               display: 'grid',
-              gridTemplateColumns: `repeat(${GRID_SIZE}, ${TILE_DISPLAY_SIZE}px)`,
-              gridTemplateRows: `repeat(${GRID_SIZE}, ${TILE_DISPLAY_SIZE}px)`
+              gridTemplateColumns: `repeat(${currentGridSize}, ${TILE_DISPLAY_SIZE}px)`,
+              gridTemplateRows: `repeat(${currentGridSize}, ${TILE_DISPLAY_SIZE}px)`,
+              width: `${currentGridSize * TILE_DISPLAY_SIZE}px`,
+              height: `${currentGridSize * TILE_DISPLAY_SIZE}px`,
+              padding: 0,
+              margin: 0
             }}
           >
             {gameState.maze.map((row, y) => (
@@ -201,7 +245,13 @@ const App: React.FC = () => {
                   className={`relative flex items-center justify-center ${
                     cell === TileType.WALL ? 'ice-wall' : 'ice-floor'
                   }`}
-                  style={{ width: TILE_DISPLAY_SIZE, height: TILE_DISPLAY_SIZE }}
+                  style={{ 
+                    width: TILE_DISPLAY_SIZE, 
+                    height: TILE_DISPLAY_SIZE, 
+                    boxSizing: 'border-box',
+                    padding: 0,
+                    margin: 0
+                  }}
                 >
                   {cell === TileType.CRYSTAL && (
                     <div className="crystal-glow flex items-center justify-center">
@@ -219,12 +269,14 @@ const App: React.FC = () => {
           </div>
 
           <div 
-            className="absolute z-20 princess-transition pointer-events-none"
+            className="absolute z-20 princess-transition pointer-events-none flex items-center justify-center"
             style={{ 
-              left: (gameState.playerPos.x * TILE_DISPLAY_SIZE) + GRID_PADDING,
-              top: (gameState.playerPos.y * TILE_DISPLAY_SIZE) + GRID_PADDING,
+              left: `${gameState.playerPos.x * TILE_DISPLAY_SIZE}px`,
+              top: `${gameState.playerPos.y * TILE_DISPLAY_SIZE}px`,
               width: TILE_DISPLAY_SIZE,
-              height: TILE_DISPLAY_SIZE
+              height: TILE_DISPLAY_SIZE,
+              padding: 0,
+              margin: 0
             }}
           >
             <Princess />
@@ -266,6 +318,12 @@ const App: React.FC = () => {
             </p>
             <button 
               onClick={() => initLevel(gameState.level + 1, gameState.crystals)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  initLevel(gameState.level + 1, gameState.crystals);
+                }
+              }}
               className="px-16 py-5 bg-gradient-to-r from-orange-500 to-amber-700 text-white rounded-[2rem] font-bold text-2xl shadow-2xl hover:scale-105 active:scale-95 transition-all uppercase tracking-widest"
             >
               Next Realm
