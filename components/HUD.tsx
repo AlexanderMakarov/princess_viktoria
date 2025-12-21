@@ -19,15 +19,15 @@ const HUD: React.FC<HUDProps> = ({ crystals, level, time }) => {
       <div className="flex gap-4 mb-2">
         <div className="bg-slate-900/80 backdrop-blur-md border border-cyan-400 px-5 py-2 rounded-2xl flex items-center gap-2 text-cyan-100 shadow-xl">
           <i className="fas fa-gem text-cyan-400 animate-pulse"></i>
-          <span className="font-bold text-2xl">{crystals}</span>
+          <span className="font-bold text-xl">{crystals}</span>
         </div>
         <div className="bg-slate-900/80 backdrop-blur-md border border-white/30 px-5 py-2 rounded-2xl flex items-center gap-2 text-white shadow-xl">
           <i className="fas fa-clock text-sky-300"></i>
-          <span className="font-bold text-2xl font-mono tracking-tighter">{formatTime(time)}</span>
+          <span className="font-bold text-xl font-mono tracking-tighter">{formatTime(time)}</span>
         </div>
         <div className="bg-slate-900/80 backdrop-blur-md border border-orange-400 px-5 py-2 rounded-2xl flex items-center gap-2 text-orange-100 shadow-xl">
           <i className="fas fa-snowflake text-white"></i>
-          <span className="font-bold text-2xl">Lvl {level}</span>
+          <span className="font-bold text-xl">Lvl {level}</span>
         </div>
       </div>
     </div>

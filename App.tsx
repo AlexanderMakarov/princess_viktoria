@@ -199,11 +199,12 @@ const App: React.FC = () => {
   }, [handleMove, isLoading, gameState.isLevelComplete, gameState.level, gameState.crystals]);
 
   if (isLoading) {
+    const isPortraitLoading = viewportSize.height > viewportSize.width;
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-cyan-400 z-[1000] relative">
-        <i className="fas fa-snowflake fa-spin text-7xl mb-6 drop-shadow-[0_0_20px_rgba(34,211,238,0.6)]"></i>
-        <h2 className="text-4xl font-cinzel tracking-[0.2em] animate-pulse">PRINCESS VIKTORIA</h2>
-        <p className="mt-4 text-sky-600/60 font-mono text-xs uppercase">Preparing the Labyrinth...</p>
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-cyan-400 z-[1000] relative px-4">
+        <i className={`fas fa-snowflake fa-spin mb-4 md:mb-6 drop-shadow-[0_0_20px_rgba(34,211,238,0.6)] ${isPortraitLoading ? 'text-5xl' : 'text-7xl'}`}></i>
+        <h2 className={`font-cinzel tracking-[0.2em] animate-pulse text-center ${isPortraitLoading ? 'text-2xl' : 'text-4xl'}`}>PRINCESS VIKTORIA</h2>
+        <p className={`mt-2 md:mt-4 text-sky-600/60 font-mono uppercase text-center ${isPortraitLoading ? 'text-[10px]' : 'text-xs'}`}>Preparing the Labyrinth...</p>
       </div>
     );
   }
@@ -317,23 +318,25 @@ const App: React.FC = () => {
           </div>
         )}
 
-        {/* Mobile Controls */}
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-3 md:hidden z-50" style={{ display: isPortrait ? 'none' : 'grid' }}>
-          <div />
-          <button onClick={() => handleMove('UP')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
-            <i className="fas fa-chevron-up text-white text-2xl"></i>
-          </button>
-          <div />
-          <button onClick={() => handleMove('LEFT')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
-            <i className="fas fa-chevron-left text-white text-2xl"></i>
-          </button>
-          <button onClick={() => handleMove('DOWN')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
-            <i className="fas fa-chevron-down text-white text-2xl"></i>
-          </button>
-          <button onClick={() => handleMove('RIGHT')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
-            <i className="fas fa-chevron-right text-white text-2xl"></i>
-          </button>
-        </div>
+        {/* Mobile Controls - only show on mobile landscape, not desktop or portrait */}
+        {!isPortrait && viewportSize.width < 768 && (
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-3 z-50">
+            <div />
+            <button onClick={() => handleMove('UP')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
+              <i className="fas fa-chevron-up text-white text-2xl"></i>
+            </button>
+            <div />
+            <button onClick={() => handleMove('LEFT')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
+              <i className="fas fa-chevron-left text-white text-2xl"></i>
+            </button>
+            <button onClick={() => handleMove('DOWN')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
+              <i className="fas fa-chevron-down text-white text-2xl"></i>
+            </button>
+            <button onClick={() => handleMove('RIGHT')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
+              <i className="fas fa-chevron-right text-white text-2xl"></i>
+            </button>
+          </div>
+        )}
       </div>
 
       {gameState.isLevelComplete && (
