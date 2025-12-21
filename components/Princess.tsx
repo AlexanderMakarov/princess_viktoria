@@ -1,10 +1,11 @@
 import React from 'react';
 import { TILE_DISPLAY_SIZE } from '../constants';
+import princessImage from '../assets/princess.png';
 
 const Princess: React.FC = () => {
   return (
     <img 
-      src="assets/princess.png"
+      src={princessImage}
       alt="Princess Viktoria"
       className="princess-transition select-none pointer-events-none"
       style={{ 

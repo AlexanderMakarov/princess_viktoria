@@ -39,6 +39,17 @@ jobs:
         env:
           BASE_URL: /${{ github.event.repository.name }}/
 
+      - name: Debug build output
+        run: |
+          echo "=== Build output structure ==="
+          ls -la dist/ || echo "dist folder not found"
+          echo ""
+          echo "=== Assets folder ==="
+          find dist -name "*.png" -o -name "*.jpg" -o -name "*.svg" | head -20 || echo "No image assets found"
+          echo ""
+          echo "=== dist folder contents ==="
+          find dist -type f | head -30
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
         with:

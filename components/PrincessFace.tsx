@@ -1,10 +1,11 @@
 import React from 'react';
+import princessFaceImage from '../assets/princess_face.png';
 
 const PrincessFace: React.FC = () => {
   return (
     <div className="w-full h-full relative overflow-hidden rounded-full bg-slate-800 flex items-center justify-center">
       <img 
-        src="assets/princess_face.png"
+        src={princessFaceImage}
         alt="Princess Face"
         className="w-full h-full object-cover select-none pointer-events-none"
         style={{ imageRendering: 'pixelated' }}
