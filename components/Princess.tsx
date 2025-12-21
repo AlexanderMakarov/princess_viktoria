@@ -1,5 +1,4 @@
 import React from 'react';
-import { TILE_DISPLAY_SIZE } from '../constants';
 import princessImage from '../assets/princess.png';
 
 const Princess: React.FC = () => {
@@ -7,10 +6,8 @@ const Princess: React.FC = () => {
     <img 
       src={princessImage}
       alt="Princess Viktoria"
-      className="princess-transition select-none pointer-events-none"
+      className="princess-transition select-none pointer-events-none w-full h-full"
       style={{ 
-        width: TILE_DISPLAY_SIZE, 
-        height: TILE_DISPLAY_SIZE,
         imageRendering: 'pixelated',
         objectFit: 'contain'
       }}

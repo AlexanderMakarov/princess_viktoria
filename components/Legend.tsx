@@ -6,9 +6,10 @@ import { Direction } from '../types';
 interface LegendProps {
   isActive: boolean;
   onMove: (dir: Direction) => void;
+  mobile?: boolean;
 }
 
-const Legend: React.FC<LegendProps> = ({ isActive, onMove }) => {
+const Legend: React.FC<LegendProps> = ({ isActive, onMove, mobile = false }) => {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -31,6 +32,48 @@ const Legend: React.FC<LegendProps> = ({ isActive, onMove }) => {
   };
 
   const { x, y, activeDir } = getAnimationState();
+
+  if (mobile) {
+    return (
+      <div className="relative w-48 h-48 flex items-center justify-center bg-sky-900/20 rounded-full border border-sky-400/10">
+        <button 
+          onClick={() => onMove('UP')}
+          className={`absolute top-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'UP' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
+          <i className={`fas fa-arrow-up ${mobile ? 'text-4xl' : 'text-5xl'}`}></i>
+        </button>
+        <button 
+          onClick={() => onMove('RIGHT')}
+          className={`absolute right-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'RIGHT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
+          <i className={`fas fa-arrow-right ${mobile ? 'text-4xl' : 'text-5xl'}`}></i>
+        </button>
+        <button 
+          onClick={() => onMove('DOWN')}
+          className={`absolute bottom-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'DOWN' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
+          <i className={`fas fa-arrow-down ${mobile ? 'text-4xl' : 'text-5xl'}`}></i>
+        </button>
+        <button 
+          onClick={() => onMove('LEFT')}
+          className={`absolute left-2 transition-all duration-300 cursor-pointer hover:scale-110 ${activeDir === 'LEFT' ? 'text-orange-400 scale-125 drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]' : 'text-sky-800/40'}`}
+        >
+          <i className={`fas fa-arrow-left ${mobile ? 'text-4xl' : 'text-5xl'}`}></i>
+        </button>
+
+        {!mobile && (
+          <div 
+            className="transition-all duration-500 ease-in-out z-10"
+            style={{ transform: `translate(${x}px, ${y}px)` }}
+          >
+            <div className="w-20 h-20 bg-slate-800 rounded-full p-2 border-2 border-sky-400/50 shadow-inner">
+              <PrincessFace />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center p-6 bg-slate-900/80 backdrop-blur-2xl border-r-4 border-sky-400/30 h-full w-72 shadow-2xl z-40">

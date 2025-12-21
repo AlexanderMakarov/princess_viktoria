@@ -22,6 +22,7 @@ const App: React.FC = () => {
   const [gameStarted, setGameStarted] = useState(false);
   const [isTutorialActive, setIsTutorialActive] = useState(true);
   const [lore, setLore] = useState(DEFAULT_LORE);
+  const [viewportSize, setViewportSize] = useState({ width: window.innerWidth, height: window.innerHeight });
   
   const timerRef = useRef<number | null>(null);
   const idleTimeoutRef = useRef<number | null>(null);
@@ -30,6 +31,14 @@ const App: React.FC = () => {
 
   useEffect(() => {
     initLevel(1, 0);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
@@ -200,13 +209,28 @@ const App: React.FC = () => {
   }
 
   const currentGridSize = getGridSize(gameState.level);
+  const isPortrait = viewportSize.height > viewportSize.width;
+  const baseFieldSize = currentGridSize * TILE_DISPLAY_SIZE + 16;
+  
+  // Calculate available space for field
+  const legendWidth = isPortrait ? 0 : 288; // w-72 = 288px
+  const availableWidth = viewportSize.width - legendWidth - 64; // 64px for padding
+  const availableHeight = viewportSize.height - 200; // Space for title, HUD, lore, etc.
+  
+  const scaleX = availableWidth / baseFieldSize;
+  const scaleY = availableHeight / baseFieldSize;
+  const scale = Math.min(scaleX, scaleY, 1); // Don't scale up, only down
+  
+  const scaledTileSize = TILE_DISPLAY_SIZE * scale;
+  const scaledFieldSize = currentGridSize * scaledTileSize;
+  const scaledBorderSize = 16 * scale;
 
   return (
-    <div className="h-screen w-screen flex flex-row overflow-hidden relative bg-slate-950">
-      <Legend isActive={isTutorialActive} onMove={handleMove} />
+    <div className="h-screen w-screen flex flex-col md:flex-row overflow-hidden relative bg-slate-950">
+      {!isPortrait && <Legend isActive={isTutorialActive} onMove={handleMove} />}
 
-      <div className="flex-1 flex flex-col items-center justify-center p-8">
-        <h1 className="text-5xl font-cinzel text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-500 to-amber-700 mb-6 drop-shadow-[0_0_15px_rgba(251,146,60,0.3)] tracking-tighter font-bold">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
+        <h1 className="text-3xl md:text-5xl font-cinzel text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-500 to-amber-700 mb-3 md:mb-6 drop-shadow-[0_0_15px_rgba(251,146,60,0.3)] tracking-tighter font-bold">
           PRINCESS VIKTORIA
         </h1>
 
@@ -219,8 +243,8 @@ const App: React.FC = () => {
         <div 
           className="relative bg-slate-800/60 rounded-3xl border-8 border-sky-300/40 shadow-[0_0_120px_rgba(56,189,248,0.15)] z-10 flex items-center justify-center"
           style={{ 
-            width: `${currentGridSize * TILE_DISPLAY_SIZE + 16}px`, 
-            height: `${currentGridSize * TILE_DISPLAY_SIZE + 16}px`,
+            width: `${scaledFieldSize + scaledBorderSize}px`, 
+            height: `${scaledFieldSize + scaledBorderSize}px`,
             padding: 0,
             margin: 0,
             boxSizing: 'border-box'
@@ -230,10 +254,10 @@ const App: React.FC = () => {
             className="grid rounded-xl shadow-inner bg-slate-900/50 overflow-hidden"
             style={{ 
               display: 'grid',
-              gridTemplateColumns: `repeat(${currentGridSize}, ${TILE_DISPLAY_SIZE}px)`,
-              gridTemplateRows: `repeat(${currentGridSize}, ${TILE_DISPLAY_SIZE}px)`,
-              width: `${currentGridSize * TILE_DISPLAY_SIZE}px`,
-              height: `${currentGridSize * TILE_DISPLAY_SIZE}px`,
+              gridTemplateColumns: `repeat(${currentGridSize}, ${scaledTileSize}px)`,
+              gridTemplateRows: `repeat(${currentGridSize}, ${scaledTileSize}px)`,
+              width: `${scaledFieldSize}px`,
+              height: `${scaledFieldSize}px`,
               padding: 0,
               margin: 0
             }}
@@ -246,8 +270,8 @@ const App: React.FC = () => {
                     cell === TileType.WALL ? 'ice-wall' : 'ice-floor'
                   }`}
                   style={{ 
-                    width: TILE_DISPLAY_SIZE, 
-                    height: TILE_DISPLAY_SIZE, 
+                    width: scaledTileSize, 
+                    height: scaledTileSize, 
                     boxSizing: 'border-box',
                     padding: 0,
                     margin: 0
@@ -271,10 +295,10 @@ const App: React.FC = () => {
           <div 
             className="absolute z-20 princess-transition pointer-events-none flex items-center justify-center"
             style={{ 
-              left: `${gameState.playerPos.x * TILE_DISPLAY_SIZE}px`,
-              top: `${gameState.playerPos.y * TILE_DISPLAY_SIZE}px`,
-              width: TILE_DISPLAY_SIZE,
-              height: TILE_DISPLAY_SIZE,
+              left: `${gameState.playerPos.x * scaledTileSize}px`,
+              top: `${gameState.playerPos.y * scaledTileSize}px`,
+              width: scaledTileSize,
+              height: scaledTileSize,
               padding: 0,
               margin: 0
             }}
@@ -283,12 +307,18 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        <p className="mt-8 text-sky-400/70 font-cinzel text-lg italic text-center max-w-xl">
+        <p className="mt-4 md:mt-8 text-sky-400/70 font-cinzel text-sm md:text-lg italic text-center max-w-xl px-4">
           "{lore}"
         </p>
 
+        {isPortrait && (
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+            <Legend isActive={isTutorialActive} onMove={handleMove} mobile={true} />
+          </div>
+        )}
+
         {/* Mobile Controls */}
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-3 md:hidden z-50">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-3 md:hidden z-50" style={{ display: isPortrait ? 'none' : 'grid' }}>
           <div />
           <button onClick={() => handleMove('UP')} className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-sky-300 shadow-lg active:bg-sky-400/40">
             <i className="fas fa-chevron-up text-white text-2xl"></i>

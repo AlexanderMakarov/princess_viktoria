@@ -15,8 +15,8 @@ const HUD: React.FC<HUDProps> = ({ crystals, level, time }) => {
   };
 
   return (
-    <div className="w-full flex flex-col items-center mb-6">
-      <div className="flex gap-4 mb-4">
+    <div className="w-full flex flex-col items-center mb-3">
+      <div className="flex gap-4 mb-2">
         <div className="bg-slate-900/80 backdrop-blur-md border border-cyan-400 px-5 py-2 rounded-2xl flex items-center gap-2 text-cyan-100 shadow-xl">
           <i className="fas fa-gem text-cyan-400 animate-pulse"></i>
           <span className="font-bold text-2xl">{crystals}</span>
