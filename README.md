@@ -2,6 +2,8 @@
 
 HTML game built with React.
 
+**Play online:** [https://alexandermakarov.github.io/princess_viktoria/](https://alexandermakarov.github.io/princess_viktoria/)
+
 > **Note:** This app was initially generated in Google AI Studio.
 
 ## Run Locally
@@ -46,7 +48,7 @@ HTML game built with React.
 2. Go to your repository → **Settings** → **Pages**
 3. Under **Source**, select **GitHub Actions** (if not already selected)
 4. The workflow will automatically enable and deploy Pages on every push to `main` or `master` branch
-5. Your app will be available at: `https://<your-username>.github.io/<repository-name>/`
+5. Your app will be available at: [https://alexandermakarov.github.io/princess_viktoria/](https://alexandermakarov.github.io/princess_viktoria/)
 
 **Note:** The workflow will automatically enable GitHub Pages if it's not already enabled. Make sure your repository has the necessary permissions (Settings → Actions → General → Workflow permissions → Read and write permissions).
 
